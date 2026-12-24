@@ -1,3 +1,5 @@
+<img src="logo.svg" width="128" alt="">
+
 # 3D Atölye
 
 Telefon ve bilgisayar için kolay 3B çizim ve baskı programı. Bu depoda yalnız kurulum dosyaları durur.
