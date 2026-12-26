@@ -1,0 +1,20 @@
+name: yayin
+# "paket" dalına parçalar halinde gelen kurulum dosyalarını birleştirir, denetler ve sürüm olarak koyar.
+on:
+  push: { branches: [paket] }
+permissions: { contents: write }
+jobs:
+  yayin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Birleştir, denetle, yayınla
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          set -euo pipefail
+          V=$(cat p/SURUM); [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mkdir d; for f in 3D-Atolye-Mac-AppleChip.dmg 3D-Atolye.zip 3D-Atolye-Android.apk; do cat p/$f.p* > d/$f; done
+          (cd d && sha256sum -c ../p/SHA256)
+          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "v$V zaten var"; exit 0; fi
+          gh release create "v$V" d/* --repo "$GITHUB_REPOSITORY" --target main --title "3D Atölye $V" --notes "Mac (Apple çipli): **3D-Atolye-Mac-AppleChip.dmg**. Android telefon: **3D-Atolye-Android.apk**. Windows ve Intel Mac: **3D-Atolye.zip**. Kurulum: https://github.com/$GITHUB_REPOSITORY#readme"
